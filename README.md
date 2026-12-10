@@ -153,13 +153,25 @@ node lib/server.js
 
 ## Zero-Config Experience
 
-Command Center **auto-detects** your OpenClaw workspace:
+Use an existing OpenClaw setup to see sessions, scheduled jobs, and provider
+usage. Command Center can start on its own, but installing it does not set up
+OpenClaw or populate its workspace.
 
-1. `$OPENCLAW_WORKSPACE` environment variable
-2. `~/.openclaw-workspace` or `~/openclaw-workspace`
-3. Common names: `~/molty`, `~/clawd`, `~/moltbot`
+Command Center checks the OpenClaw configuration and common workspace paths,
+including `~/.openclaw/workspace`. If you use a named OpenClaw profile, start
+Command Center with the matching `OPENCLAW_PROFILE`. Set `OPENCLAW_WORKSPACE` to
+the absolute path of your workspace if auto-detection picks a different one.
 
-If you have `memory/` or `state/` directories, you're good to go.
+### Where dashboard data comes from
+
+| Panel     | Data source and first-run checks                                                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cron Jobs | Shows jobs from OpenClaw's scheduler. Run `openclaw cron list --agent main --all --json` to see the jobs Command Center reads.                                                               |
+| AI Jobs   | Requires a separate optional provider. `Not connected` means Command Center could not load that provider. OpenClaw's scheduled jobs appear under Cron Jobs.                                  |
+| LLM Fuel  | Reads provider quota windows from `openclaw status --usage --json`. For Codex, check for an `openai` or `openai-codex` entry with usage windows. Missing quota data is shown as unavailable. |
+
+For a named profile, put `--profile <name>` immediately after `openclaw` in
+these commands.
 
 ---
 
@@ -226,15 +238,11 @@ sessions:
 
 #### Cerebro (Topic Tracking)
 
-Enable Cerebro for automatic conversation tagging:
-
-```bash
-# Initialize Cerebro directories
-mkdir -p ~/your-workspace/cerebro/topics
-mkdir -p ~/your-workspace/cerebro/orphans
-```
-
-The dashboard will automatically detect and display topic data.
+Cerebro is an optional workspace workflow. The dashboard displays existing
+topic data in the Cerebro directory's `topics/` subdirectory. The default
+Cerebro directory is `cerebro/` in your workspace. Set `OPENCLAW_CEREBRO_DIR`
+to use a different one. Creating the directories alone leaves the panel empty
+until a workflow writes topic data.
 
 ---
 
