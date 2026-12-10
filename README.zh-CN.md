@@ -126,13 +126,22 @@ node lib/server.js
 
 ## 零配置体验
 
-Command Center 会自动探测 OpenClaw 工作区：
+要查看会话、计划任务和服务商用量，请先完成 OpenClaw 设置。Command Center 可以独立启动，
+但安装它不会设置 OpenClaw 或填充其工作区。
 
-1. `$OPENCLAW_WORKSPACE` 环境变量
-2. `~/.openclaw-workspace` 或 `~/openclaw-workspace`
-3. 常见目录名：`~/molty`、`~/clawd`、`~/moltbot`
+Command Center 会检查 OpenClaw 配置和常用工作区路径，包括 `~/.openclaw/workspace`。
+如果使用命名配置档案，请通过对应的 `OPENCLAW_PROFILE` 启动 Command Center。
+如果自动探测选错了目录，请将 `OPENCLAW_WORKSPACE` 设为工作区的绝对路径。
 
-只要存在 `memory/` 或 `state/` 目录即可开箱使用。
+### 仪表盘数据来源
+
+| 面板                  | 数据来源及首次运行检查                                                                                                                                         |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 计划任务（Cron Jobs） | 显示 OpenClaw 调度器中的任务。运行 `openclaw cron list --agent main --all --json` 可查看 Command Center 读取的任务。                                           |
+| AI 任务（AI Jobs）    | 需要单独的可选提供方。「未连接」表示 Command Center 无法加载该提供方。OpenClaw 的计划任务显示在 Cron Jobs 面板中。                                             |
+| LLM 用量（LLM Fuel）  | 从 `openclaw status --usage --json` 读取服务商的配额窗口。对于 Codex，请检查 `openai` 或 `openai-codex` 条目中是否包含用量窗口。缺少配额数据时会显示为不可用。 |
+
+如果使用命名配置档案，请在这些命令中的 `openclaw` 后面紧接着加上 `--profile <name>`。
 
 ---
 
@@ -192,12 +201,9 @@ sessions:
 
 #### Cerebro（话题追踪）
 
-```bash
-mkdir -p ~/your-workspace/cerebro/topics
-mkdir -p ~/your-workspace/cerebro/orphans
-```
-
-仪表盘会自动检测并展示对应数据。
+Cerebro 是可选的工作区流程。仪表盘会展示工作区中 `cerebro/topics/` 下已有的话题数据。
+也可以通过 `OPENCLAW_CEREBRO_DIR` 指定 Cerebro 根目录。只创建目录时面板仍为空，
+直到有工作流程写入话题数据。
 
 ---
 
