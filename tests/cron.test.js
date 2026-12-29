@@ -41,6 +41,15 @@ describe("cron module", () => {
       assert.strictEqual(cronToHuman("0 12 * * *"), "Daily at 12pm");
     });
 
+    it("keeps the weekday and time when fields use mixed whitespace", () => {
+      assert.strictEqual(cronToHuman("  30  14\t* *  1-5  "), "Weekdays at 2:30pm");
+    });
+
+    it("does not interpret a six-field schedule as a five-field schedule", () => {
+      const expr = "0 30 9 * * 1-5";
+      assert.strictEqual(cronToHuman(expr), expr);
+    });
+
     it("converts weekday cron", () => {
       assert.strictEqual(cronToHuman("0 9 * * 1-5"), "Weekdays at 9am");
       assert.strictEqual(cronToHuman("0 9 * * MON-FRI"), "Weekdays at 9am");

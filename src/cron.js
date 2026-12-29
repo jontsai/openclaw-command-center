@@ -6,8 +6,10 @@ const path = require("path");
 function cronToHuman(expr) {
   if (!expr || expr === "—") return null;
 
-  const parts = expr.split(" ");
+  const parts = expr.trim().split(/\s+/);
   if (parts.length < 5) return null;
+  // Keep optional seconds or year fields visible instead of shifting the schedule.
+  if (parts.length > 5) return expr;
 
   const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
 
